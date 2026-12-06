@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gift</title>
+  <style>
+    .wrap {
+  --size: 200px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.gift {
+  position: relative;
+  width: var(--size);
+  height: var(--size);
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+
+/* The box body */
+.box {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 80%;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #e74c3c;
+}
+
+/* The image fills the box */
+.inside {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.inside img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* The lid sits on top of the box */
+.lid {
+  position: absolute;
+  left: -4%;
+  top: 8%;
+  width: 108%;
+  height: 20%;
+  border-radius: 6px;
+  background: #c0392b;
+}
+
+/* The bow sits on top of the lid */
+.bow {
+  position: absolute;
+  left: 50%;
+  top: -30%;
+  width: 30%;
+  height: 60%;
+  transform: translateX(-50%);
+  border: 6px solid #f1c40f;
+  border-radius: 50% 50% 0 0;
+  box-sizing: border-box;
+}
+
+.message {
+  margin: 0;
+  font-family: sans-serif;
+  color: #555;
+}
+    .inside {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) scale(0);
+  padding: 6px 14px;
+  background: #fff;
+  color: #e63946;
+  font-weight: bold;
+  font-size: 1.1rem;
+  border-radius: 999px;
+  white-space: nowrap;
+  transition: transform 0.4s ease 0.3s;
+}
+.gift.open .inside {
+  transform: translate(-50%, -50%) scale(1);
+}
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #fdf6ec;
+      font-family: sans-serif;
+      overflow: hidden;
+    }
+    .wrap {
+      text-align: center;
+    }
+    .gift {
+      position: relative;
+      width: 180px;
+      height: 180px;
+      padding: 0;
+      border: none;
+      background: none;
+      cursor: pointer;
+    }
+    .box {
+      position: absolute;
+      left: 20px;
+      top: 80px;
+      width: 140px;
+      height: 100px;
+      background: #e63946;
+      border-radius: 6px;
+    }
+    .box::before {
+      content: "";
+      position: absolute;
+      left: 60px;
+      top: 0;
+      width: 20px;
+      height: 100%;
+      background: #ffd166;
+    }
+    .lid {
+      position: absolute;
+      left: 10px;
+      top: 50px;
+      width: 160px;
+      height: 36px;
+      background: #d62839;
+      border-radius: 6px;
+      transition: transform 0.5s ease;
+    }
+    .lid::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 12px;
+      width: 100%;
+      height: 12px;
+      background: #ffd166;
+    }
+    .bow {
+      position: absolute;
+      left: 50%;
+      top: -18px;
+    }
+    .bow::before,
+    .bow::after {
+      content: "";
+      position: absolute;
+      top: -10px;
+      width: 26px;
+      height: 20px;
+      background: #ffb703;
+      border-radius: 50%;
+    }
+    .bow::before { left: -28px; transform: rotate(-25deg); }
+    .bow::after { left: 2px; transform: rotate(25deg); }
+
+    .gift:not(.open):hover .lid {
+      transform: rotate(-4deg);
+    }
+    .gift.open .lid {
+      transform: translate(-40px, -70px) rotate(-25deg);
+    }
+    .message {
+      margin-top: 24px;
+      height: 2em;
+      font-size: 1.5rem;
+      color: #e63946;
+    }
+    .confetti {
+      position: fixed;
+      width: 8px;
+      height: 12px;
+      border-radius: 2px;
+      pointer-events: none;
+      animation: fly 1.2s ease-out forwards;
+    }
+    @keyframes fly {
+      to {
+        transform: translate(var(--dx), var(--dy)) rotate(540deg);
+        opacity: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <button class="gift" id="gift" aria-expanded="false" aria-label="Open gift">
+      <span class="box"><span class="inside"><img src="../script/JB2.jpg" alt="description"></span></span>
+      <span class="lid"><span class="bow"></span></span>
+    </button>
+    <p class="message" id="message">Tap to open</p>
+  </div>
+
+  <script>
+    const gift = document.getElementById('gift');
+    const message = document.getElementById('message');
+    const colors = ['#e63946', '#ffd166', '#06d6a0', '#118ab2', '#ffb703'];
+
+    function burst() {
+      const rect = gift.getBoundingClientRect();
+      for (let i = 0; i < 30; i++) {
+        const piece = document.createElement('span');
+        piece.className = 'confetti';
+        piece.style.left = (rect.left + rect.width / 2) + 'px';
+        piece.style.top = (rect.top + rect.height / 2) + 'px';
+        piece.style.background = colors[i % colors.length];
+        piece.style.setProperty('--dx', (Math.random() * 360 - 180) + 'px');
+        piece.style.setProperty('--dy', (-120 - Math.random() * 200) + 'px');
+        document.body.appendChild(piece);
+        piece.addEventListener('animationend', () => piece.remove());
+      }
+    }
+
+    gift.addEventListener('click', () => {
+      const isOpen = gift.classList.toggle('open');
+      gift.setAttribute('aria-expanded', isOpen);
+      gift.setAttribute('aria-label', isOpen ? 'Close gift' : 'Open gift');
+      message.textContent = isOpen ? '' : 'Tap to open';
+      if (isOpen) burst();
+    });
+  </script>
+</body>
+</html>
