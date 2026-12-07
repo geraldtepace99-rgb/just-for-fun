@@ -33,12 +33,12 @@
       padding: 40px 16px;
     }
 
-    /* The whole gift. Extra top margin gives the photo room to rise. */
+    /* The whole gift. The extra top margin leaves room for the photo to rise fully. */
     .gift {
       position: relative;
       width: var(--size);
       height: var(--size);
-      margin-top: calc(var(--size) * 0.3);
+      margin-top: calc(var(--size) * 0.36);
       padding: 0;
       border: 0;
       background: none;
@@ -49,6 +49,7 @@
 
     .gift.open {
       animation: none;
+      cursor: default;
     }
 
     .gift:focus-visible {
@@ -61,7 +62,7 @@
       50% { transform: translateY(-6px); }
     }
 
-    /* Photo card, hidden inside the box until opened */
+    /* Photo card. Starts hidden inside the box and rises fully out when opened. */
     .photo {
       position: absolute;
       left: 50%;
@@ -73,8 +74,8 @@
       border-radius: 6px;
       box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
       transform: translate(-50%, 0) rotate(0deg);
-      z-index: 1;
-      transition: transform 0.9s cubic-bezier(0.34, 1.3, 0.64, 1) 0.3s;
+      z-index: 2;
+      transition: transform 1s cubic-bezier(0.34, 1.3, 0.64, 1) 0.3s;
     }
 
     .photo img {
@@ -86,7 +87,25 @@
     }
 
     .gift.open .photo {
-      transform: translate(-50%, -110%) rotate(-3deg);
+      transform: translate(-50%, -125%) rotate(-3deg);
+    }
+
+    /* Inside of the box, revealed once the lid is off */
+    .cavity {
+      position: absolute;
+      left: 0;
+      top: 16%;
+      width: 100%;
+      height: 12%;
+      border-radius: 8px 8px 0 0;
+      background: linear-gradient(#3a0a10, #8c1d28);
+      opacity: 0;
+      z-index: 1;
+      transition: opacity 0.5s ease 0.35s;
+    }
+
+    .gift.open .cavity {
+      opacity: 1;
     }
 
     /* Box body with a vertical ribbon */
@@ -100,7 +119,7 @@
       background: linear-gradient(var(--red), var(--red-dark));
       box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
       overflow: hidden;
-      z-index: 2;
+      z-index: 3;
     }
 
     .box::before {
@@ -114,7 +133,7 @@
       background: var(--gold);
     }
 
-    /* Lid with a horizontal ribbon. It lifts off when opened. */
+    /* Lid with a horizontal ribbon. When opened it pops up, tips away and fades out. */
     .lid {
       position: absolute;
       left: -4%;
@@ -124,8 +143,8 @@
       border-radius: 8px;
       background: linear-gradient(#f0505e, var(--red));
       box-shadow: 0 6px 14px rgba(0, 0, 0, 0.2);
-      z-index: 3;
-      transition: transform 0.6s cubic-bezier(0.3, 1.4, 0.6, 1);
+      z-index: 4;
+      transition: transform 0.7s cubic-bezier(0.3, 1.2, 0.5, 1), opacity 0.5s ease 0.4s;
     }
 
     .lid::before {
@@ -144,7 +163,9 @@
     }
 
     .gift.open .lid {
-      transform: translate(-20%, -150%) rotate(-18deg);
+      transform: translate(-18%, -170%) rotate(-24deg);
+      opacity: 0;
+      z-index: 0;
     }
 
     /* Bow sits on top of the lid */
@@ -185,6 +206,11 @@
       margin: 24px 0 0;
       color: #8a7b7b;
       font-size: 0.95rem;
+      transition: opacity 0.5s ease;
+    }
+
+    .reveal .hint {
+      opacity: 0;
     }
 
     .message {
@@ -249,9 +275,10 @@
 
     @media (prefers-reduced-motion: reduce) {
       .gift,
-      .gift.open .lid,
       .photo,
+      .cavity,
       .lid,
+      .hint,
       .title,
       .note {
         animation: none !important;
@@ -262,13 +289,14 @@
 </head>
 <body>
   <main class="stage" id="stage">
-    <button class="gift" id="gift" aria-expanded="false" aria-label="Open the gift">
+    <button class="gift" id="gift" aria-label="Open the gift">
       <span class="photo"><img src="JB2.jpg" alt="A photo for you"></span>
+      <span class="cavity"></span>
       <span class="box"></span>
       <span class="lid"><span class="bow"><i class="knot"></i></span></span>
     </button>
 
-    <p class="hint" id="hint">Tap the gift to open it</p>
+    <p class="hint">Tap the gift to open it</p>
 
     <div class="message" aria-live="polite">
       <h1 class="title" id="title"></h1>
@@ -279,13 +307,12 @@
   <script>
     // Change your message here
     const CONFIG = {
-      title: "tats pa utang",
-      note: "next life ko bayad"
+      title: "chuprice!!",
+      note: "chupageti ka sakin"
     };
 
     const gift = document.getElementById("gift");
     const stage = document.getElementById("stage");
-    const hint = document.getElementById("hint");
     const title = document.getElementById("title");
     const note = document.getElementById("note");
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -297,7 +324,7 @@
     function burst() {
       const rect = gift.getBoundingClientRect();
       const x = rect.left + rect.width / 2;
-      const y = rect.top + rect.height / 2;
+      const y = rect.top + rect.height * 0.22; // about where the photo comes out
 
       for (let i = 0; i < 40; i++) {
         const piece = document.createElement("span");
@@ -314,14 +341,15 @@
       }
     }
 
+    // One tap opens the gift fully, and it stays open
     gift.addEventListener("click", () => {
-      const isOpen = gift.classList.toggle("open");
-      gift.setAttribute("aria-expanded", String(isOpen));
-      gift.setAttribute("aria-label", isOpen ? "Close the gift" : "Open the gift");
-      stage.classList.toggle("reveal", isOpen);
-      hint.textContent = isOpen ? "Tap the gift to close it" : "Tap the gift to open it";
+      if (gift.classList.contains("open")) return;
 
-      if (isOpen && !reduceMotion) burst();
+      gift.classList.add("open");
+      gift.setAttribute("aria-label", "Gift opened");
+      stage.classList.add("reveal");
+
+      if (!reduceMotion) burst();
     });
   </script>
 </body>
