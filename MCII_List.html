@@ -3,238 +3,325 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Gift</title>
+  <title>A little surprise</title>
   <style>
-    .wrap {
-  --size: 200px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 16px;
-}
+    :root {
+      --size: min(70vw, 260px);
+      --red: #e63946;
+      --red-dark: #b8232f;
+      --gold: #ffd166;
+      --gold-dark: #f4a51c;
+      --ink: #3d2b2b;
+      --paper: #fdf6ec;
+    }
 
-.gift {
-  position: relative;
-  width: var(--size);
-  height: var(--size);
-  padding: 0;
-  border: none;
-  background: none;
-  cursor: pointer;
-}
+    * { box-sizing: border-box; }
 
-/* The box body */
-.box {
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  width: 100%;
-  height: 80%;
-  overflow: hidden;
-  border-radius: 6px;
-  background: #e74c3c;
-}
-
-/* The image fills the box */
-.inside {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-.inside img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-/* The lid sits on top of the box */
-.lid {
-  position: absolute;
-  left: -4%;
-  top: 8%;
-  width: 108%;
-  height: 20%;
-  border-radius: 6px;
-  background: #c0392b;
-}
-
-/* The bow sits on top of the lid */
-.bow {
-  position: absolute;
-  left: 50%;
-  top: -30%;
-  width: 30%;
-  height: 60%;
-  transform: translateX(-50%);
-  border: 6px solid #f1c40f;
-  border-radius: 50% 50% 0 0;
-  box-sizing: border-box;
-}
-
-.message {
-  margin: 0;
-  font-family: sans-serif;
-  color: #555;
-}
-    .inside {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%) scale(0);
-  padding: 6px 14px;
-  background: #fff;
-  color: #e63946;
-  font-weight: bold;
-  font-size: 1.1rem;
-  border-radius: 999px;
-  white-space: nowrap;
-  transition: transform 0.4s ease 0.3s;
-}
-.gift.open .inside {
-  transform: translate(-50%, -50%) scale(1);
-}
     body {
       margin: 0;
       min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: #fdf6ec;
-      font-family: sans-serif;
-      overflow: hidden;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle at top, #fff7ea, var(--paper) 60%, #f6e7d2);
+      font-family: "Segoe UI", system-ui, sans-serif;
+      color: var(--ink);
+      overflow-x: hidden;
     }
-    .wrap {
+
+    .stage {
       text-align: center;
+      padding: 40px 16px;
     }
+
+    /* The whole gift. Extra top margin gives the photo room to rise. */
     .gift {
       position: relative;
-      width: 180px;
-      height: 180px;
+      width: var(--size);
+      height: var(--size);
+      margin-top: calc(var(--size) * 0.3);
       padding: 0;
-      border: none;
+      border: 0;
       background: none;
       cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      animation: bob 3.2s ease-in-out infinite;
     }
+
+    .gift.open {
+      animation: none;
+    }
+
+    .gift:focus-visible {
+      outline: 3px solid var(--gold-dark);
+      outline-offset: 10px;
+      border-radius: 12px;
+    }
+
+    @keyframes bob {
+      50% { transform: translateY(-6px); }
+    }
+
+    /* Photo card, hidden inside the box until opened */
+    .photo {
+      position: absolute;
+      left: 50%;
+      bottom: 10%;
+      width: 54%;
+      aspect-ratio: 1;
+      padding: 5%;
+      background: #fff;
+      border-radius: 6px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+      transform: translate(-50%, 0) rotate(0deg);
+      z-index: 1;
+      transition: transform 0.9s cubic-bezier(0.34, 1.3, 0.64, 1) 0.3s;
+    }
+
+    .photo img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 3px;
+    }
+
+    .gift.open .photo {
+      transform: translate(-50%, -110%) rotate(-3deg);
+    }
+
+    /* Box body with a vertical ribbon */
     .box {
       position: absolute;
-      left: 20px;
-      top: 80px;
-      width: 140px;
-      height: 100px;
-      background: #e63946;
-      border-radius: 6px;
+      left: 0;
+      bottom: 0;
+      width: 100%;
+      height: 72%;
+      border-radius: 8px;
+      background: linear-gradient(var(--red), var(--red-dark));
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
+      overflow: hidden;
+      z-index: 2;
     }
+
     .box::before {
       content: "";
       position: absolute;
-      left: 60px;
       top: 0;
-      width: 20px;
-      height: 100%;
-      background: #ffd166;
+      bottom: 0;
+      left: 50%;
+      width: 16%;
+      transform: translateX(-50%);
+      background: var(--gold);
     }
+
+    /* Lid with a horizontal ribbon. It lifts off when opened. */
     .lid {
       position: absolute;
-      left: 10px;
-      top: 50px;
-      width: 160px;
-      height: 36px;
-      background: #d62839;
-      border-radius: 6px;
-      transition: transform 0.5s ease;
+      left: -4%;
+      top: 10%;
+      width: 108%;
+      height: 18%;
+      border-radius: 8px;
+      background: linear-gradient(#f0505e, var(--red));
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.2);
+      z-index: 3;
+      transition: transform 0.6s cubic-bezier(0.3, 1.4, 0.6, 1);
     }
+
     .lid::before {
       content: "";
       position: absolute;
       left: 0;
-      top: 12px;
-      width: 100%;
-      height: 12px;
-      background: #ffd166;
+      right: 0;
+      top: 50%;
+      height: 16%;
+      transform: translateY(-50%);
+      background: var(--gold);
     }
-    .bow {
-      position: absolute;
-      left: 50%;
-      top: -18px;
-    }
-    .bow::before,
-    .bow::after {
-      content: "";
-      position: absolute;
-      top: -10px;
-      width: 26px;
-      height: 20px;
-      background: #ffb703;
-      border-radius: 50%;
-    }
-    .bow::before { left: -28px; transform: rotate(-25deg); }
-    .bow::after { left: 2px; transform: rotate(25deg); }
 
     .gift:not(.open):hover .lid {
       transform: rotate(-4deg);
     }
+
     .gift.open .lid {
-      transform: translate(-40px, -70px) rotate(-25deg);
+      transform: translate(-20%, -150%) rotate(-18deg);
     }
+
+    /* Bow sits on top of the lid */
+    .bow {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .bow::before,
+    .bow::after {
+      content: "";
+      position: absolute;
+      top: -26px;
+      width: 34px;
+      height: 26px;
+      background: var(--gold);
+      border-radius: 50%;
+    }
+
+    .bow::before { left: -38px; transform: rotate(-25deg); }
+    .bow::after  { left: 4px;   transform: rotate(25deg); }
+
+    .knot {
+      position: absolute;
+      left: -8px;
+      top: -8px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--gold-dark);
+    }
+
+    /* Text */
+    .hint {
+      margin: 24px 0 0;
+      color: #8a7b7b;
+      font-size: 0.95rem;
+    }
+
     .message {
-      margin-top: 24px;
-      height: 2em;
-      font-size: 1.5rem;
-      color: #e63946;
+      min-height: 6em;
+      margin-top: 8px;
     }
+
+    .title {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.6rem, 5vw, 2.2rem);
+      color: var(--red);
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .note {
+      max-width: 32ch;
+      margin: 10px auto 0;
+      line-height: 1.6;
+      font-size: 1.05rem;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .reveal .title {
+      opacity: 1;
+      transform: none;
+      transition-delay: 0.9s;
+    }
+
+    .reveal .note {
+      opacity: 1;
+      transform: none;
+      transition-delay: 1.1s;
+    }
+
+    /* Confetti */
     .confetti {
       position: fixed;
       width: 8px;
-      height: 12px;
+      height: 14px;
       border-radius: 2px;
       pointer-events: none;
-      animation: fly 1.2s ease-out forwards;
+      animation: burst 1.6s ease-out forwards;
     }
-    @keyframes fly {
+
+    .confetti.round {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    @keyframes burst {
       to {
-        transform: translate(var(--dx), var(--dy)) rotate(540deg);
+        transform: translate(var(--dx), var(--dy)) rotate(var(--rot));
         opacity: 0;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .gift,
+      .gift.open .lid,
+      .photo,
+      .lid,
+      .title,
+      .note {
+        animation: none !important;
+        transition: none !important;
       }
     }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <button class="gift" id="gift" aria-expanded="false" aria-label="Open gift">
-      <span class="box"><span class="inside"><img src="JB2.jpg" alt="description"></span></span>
-      <span class="lid"><span class="bow"></span></span>
+  <main class="stage" id="stage">
+    <button class="gift" id="gift" aria-expanded="false" aria-label="Open the gift">
+      <span class="photo"><img src="JB2.jpg" alt="A photo for you"></span>
+      <span class="box"></span>
+      <span class="lid"><span class="bow"><i class="knot"></i></span></span>
     </button>
-    <p class="message" id="message">Tap to open</p>
-  </div>
+
+    <p class="hint" id="hint">Tap the gift to open it</p>
+
+    <div class="message" aria-live="polite">
+      <h1 class="title" id="title"></h1>
+      <p class="note" id="note"></p>
+    </div>
+  </main>
 
   <script>
-    const gift = document.getElementById('gift');
-    const message = document.getElementById('message');
-    const colors = ['#e63946', '#ffd166', '#06d6a0', '#118ab2', '#ffb703'];
+    // Change your message here
+    const CONFIG = {
+      title: "Happy Birthday!",
+      note: "I hope today is as wonderful as you are. Here's to a year full of good things."
+    };
+
+    const gift = document.getElementById("gift");
+    const stage = document.getElementById("stage");
+    const hint = document.getElementById("hint");
+    const title = document.getElementById("title");
+    const note = document.getElementById("note");
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const colors = ["#e63946", "#ffd166", "#06d6a0", "#118ab2", "#ffb703", "#ef476f"];
+
+    title.textContent = CONFIG.title;
+    note.textContent = CONFIG.note;
 
     function burst() {
       const rect = gift.getBoundingClientRect();
-      for (let i = 0; i < 30; i++) {
-        const piece = document.createElement('span');
-        piece.className = 'confetti';
-        piece.style.left = (rect.left + rect.width / 2) + 'px';
-        piece.style.top = (rect.top + rect.height / 2) + 'px';
+      const x = rect.left + rect.width / 2;
+      const y = rect.top + rect.height / 2;
+
+      for (let i = 0; i < 40; i++) {
+        const piece = document.createElement("span");
+        piece.className = "confetti" + (i % 3 === 0 ? " round" : "");
+        piece.style.left = x + "px";
+        piece.style.top = y + "px";
         piece.style.background = colors[i % colors.length];
-        piece.style.setProperty('--dx', (Math.random() * 360 - 180) + 'px');
-        piece.style.setProperty('--dy', (-120 - Math.random() * 200) + 'px');
+        piece.style.setProperty("--dx", (Math.random() * 400 - 200) + "px");
+        piece.style.setProperty("--dy", (-120 - Math.random() * 260) + "px");
+        piece.style.setProperty("--rot", (360 + Math.random() * 720) + "deg");
+        piece.style.animationDelay = (Math.random() * 0.15) + "s";
         document.body.appendChild(piece);
-        piece.addEventListener('animationend', () => piece.remove());
+        piece.addEventListener("animationend", () => piece.remove());
       }
     }
 
-    gift.addEventListener('click', () => {
-      const isOpen = gift.classList.toggle('open');
-      gift.setAttribute('aria-expanded', isOpen);
-      gift.setAttribute('aria-label', isOpen ? 'Close gift' : 'Open gift');
-      message.textContent = isOpen ? '' : 'Tap to open';
-      if (isOpen) burst();
+    gift.addEventListener("click", () => {
+      const isOpen = gift.classList.toggle("open");
+      gift.setAttribute("aria-expanded", String(isOpen));
+      gift.setAttribute("aria-label", isOpen ? "Close the gift" : "Open the gift");
+      stage.classList.toggle("reveal", isOpen);
+      hint.textContent = isOpen ? "Tap the gift to close it" : "Tap the gift to open it";
+
+      if (isOpen && !reduceMotion) burst();
     });
   </script>
 </body>
